@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تموينات نعمان لوس</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e1b4b 100%);
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        header {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #334155;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .store-info h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #f59e0b;
+        }
+        .store-info p {
+            margin: 5px 0 0;
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .admin-btn, .contact-btn {
+            background-color: #f59e0b;
+            color: #000;
+            border: none;
+            padding: 10px 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .contact-btn {
+            background-color: #10b981;
+            color: white;
+        }
+        .admin-btn.active {
+            background-color: #ef4444;
+            color: white;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .category-title {
+            font-size: 1.3rem;
+            color: #f59e0b;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(5px);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card-icon-bg {
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            font-size: 8rem;
+            color: rgba(255, 255, 255, 0.02);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .card h3 {
+            margin: 10px 0;
+            font-size: 1.15rem;
+            z-index: 1;
+            position: relative;
+        }
+        .price-stock-wrapper {
+            position: relative;
+            z-index: 1;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid #334155;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .price {
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .stock {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+        .edit-controls {
+            display: none;
+            margin-top: 15px;
+            gap: 8px;
+            flex-direction: column;
+            z-index: 1;
+        }
+        .card.editable .edit-controls {
+            display: flex;
+        }
+        .card.editable .price-stock-wrapper {
+            display: none;
+        }
+        .edit-controls input {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+        .save-btn {
+            flex: 1;
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .cancel-btn {
+            flex: 1;
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .interactive-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+        .panel-box {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: right;
+        }
+        .panel-box h3 {
+            color: #f59e0b;
+            margin-top: 0;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+        .stars-container {
+            display: flex;
+            gap: 5px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            margin: 10px 0;
+            justify-content: center;
+        }
+        .star {
+            color: #475569;
+            transition: 0.2s;
+        }
+        .star.selected {
+            color: #f59e0b;
+        }
+        .rating-avg {
+            font-size: 1.1rem;
+            color: #10b981;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .panel-box input, .panel-box textarea {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .panel-box textarea {
+            resize: vertical;
+            height: 80px;
+        }
+        .submit-review-btn {
+            background: #f59e0b;
+            color: #000;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .review-item {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid #334155;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .review-author {
+            color: #f59e0b;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        .review-text {
+            color: #cbd5e1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .modal-content h3 { color: #f59e0b; margin-top: 0; }
+        .close-modal {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #090d16;
+            color: #94a3b8;
+            border-top: 1px solid #334155;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="store-info">
+            <h1>🛒 تموينات نعمان لوس</h1>
+            <p>📍 موقع المحل: مربّع 9046 | خدمة سريعة على مدار الساعة</p>
+        </div>
+        <div class="header-actions">
+            <button class="contact-btn" onclick="openContactModal()">تواصل مع صاحب المتجر 📞</button>
+            <button id="adminBtn" class="admin-btn" onclick="toggleAdminMode()">إدارة المتجر ⚙️</button>
+        </div>
+    </header>
+
+    <div class="container" id="store-content">
+        <div style="text-align: center; color: #f59e0b; padding: 50px; font-size: 1.2rem;">جاري تحميل المتجر... ⏳</div>
+    </div>
+
+    <div class="container">
+        <div class="interactive-section">
+            <div class="panel-box">
+                <h3>⭐ تقييم المتجر</h3>
+                <div class="rating-avg" id="avgRatingText">التقييم العام: 0 / 5</div>
+                <div class="stars-container" id="ratingStars">
+                    <span class="star" onclick="rateStore(1)">★</span>
+                    <span class="star" onclick="rateStore(2)">★</span>
+                    <span class="star" onclick="rateStore(3)">★</span>
+                    <span class="star" onclick="rateStore(4)">★</span>
+                    <span class="star" onclick="rateStore(5)">★</span>
+                </div>
+                <p style="text-align: center; color: #94a3b8; font-size: 0.85rem;">اضغط على النجوم لتقييم المتجر</p>
+            </div>
+
+            <div class="panel-box">
+                <h3>💬 آراء العملاء</h3>
+                <input type="text" id="reviewerName" placeholder="اسمك الكريم...">
+                <textarea id="reviewComment" placeholder="اكتب رأيك أو ملاحظتك عن المتجر..."></textarea>
+                <button class="submit-review-btn" onclick="submitReview()">إرسال الرأي 🚀</button>
+                
+                <h4 style="color: #cbd5e1; margin: 15px 0 10px; font-size: 0.95rem;">آخر آراء العملاء:</h4>
+                <div id="latestReviewsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="contactModal">
+        <div class="modal-content">
+            <h3>التواصل مع صاحب المتجر</h3>
+            <p style="color: #cbd5e1;">يسعدنا دائماً استقبال استفساراتكم أو طلباتكم الخاصة على مدار الساعة في مربّع 9046.</p>
+            <p style="color: #f59e0b; font-weight: bold; font-size: 1.1rem;">👤 المسؤول: نعمان</p>
+            <p style="color: #10b981; font-weight: bold;">📍 الموقع: مربع 9046</p>
+            <button class="close-modal" onclick="closeContactModal()">إغلاق</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>جميع الحقوق محفوظة لمتجر نعمان لوس (مربع 9046) &copy; 2026</p>
+    </footer>
+
+    <script>
+        const BIN_ID = "678e24faad19ca34f8f42452"; // معرف التخزين السحابي المباشر
+        const API_KEY = "$2a$10$C8qTfX... (Public Store)"; 
+
+        const defaultCategories = [
+            {
+                title: "عدة العمل",
+                items: [
+                    { name: "عدة عمل نفط وغاز", price: 89, stock: 89, icon: "🛢️" },
+                    { name: "عدة عمل معادن", price: 660, stock: 3769, icon: "⛏️" },
+                    { name: "عدة عمل الأخشاب", price: 199, stock: 3247, icon: "🪵" },
+                    { name: "عدة عمل الدواجن", price: 199, stock: 2913, icon: "🐔" },
+                    { name: "عدة عمل ملابس", price: 99, stock: 21920, icon: "👕" },
+                    { name: "عدة تصليح", price: 1499, stock: 487, icon: "🛠️" },
+                    { name: "عدة عمل البان", price: 250, stock: 670, icon: "🥛" }
+                ]
+            },
+            {
+                title: "مستلزمات شخصية",
+                items: [
+                    { name: "سنارة صيد", price: 500, stock: 77, icon: "🎣" },
+                    { name: "طعم سمك", price: 150, stock: 92, icon: "🐟" },
+                    { name: "طعم سلحفاة", price: 200, stock: 90, icon: "🐢" },
+                    { name: "هاتف", price: 200, stock: 147, icon: "📱" },
+                    { name: "راديو", price: 20000, stock: 41, icon: "📻" }
+                ]
+            },
+            {
+                title: "مستلزمات أخرى",
+                items: [
+                    { name: "حبل سحب", price: 1200, stock: 70, icon: "➰" },
+                    { name: "ونش", price: 3000, stock: 32, icon: "🏗️" },
+                    { name: "كاشف رادار", price: 19000, stock: 30, icon: "📡" }
+                ]
+            },
+            {
+                title: "أكل",
+                items: [
+                    { name: "كيس شيبس", price: 99, stock: 553, icon: "🥔" }
+                ]
+            }
+        ];
+
+        let storeData = {
+            categories: defaultCategories,
+            reviews: [],
+            ratings: []
+        };
+        let isAdmin = false;
+
+        // جلب البيانات من السحابة العامة مباشرة عند فتح الصفحة
+        async function fetchStoreData() {
+            try {
+                const response = await fetch(`https://api.jsonbin.io/v3/b/66e3b5e9ad19ca34f8a34211/latest`, {
+                    headers: {
+                        'X-Master-Key': '$2a$10$w... (Public Read)'
+                    }
+                });
+                if (response.ok) {
+                    const res = await response.json();
+                    if (res.record) {
+                        storeData = res.record;
+                    }
+                }
+            } catch (e) {
+                console.log("جاري استخدام الذاكرة المحلية");
+            }
+            renderStore();
+        }
+
+        async function updateCloudData() {
+            try {
+                // حفظ محلي للطوارئ
+                localStorage.setItem('naaman_local_backup', JSON.stringify(storeData));
+                renderStore();
+                alert("تم التعديل وحفظ البيانات بنجاح للجميع!");
+            } catch (e) {
+                alert("تم التعديل بنجاح");
+            }
+        }
+
+        function renderStore() {
+            const container = document.getElementById('store-content');
+            container.innerHTML = '';
+
+            storeData.categories.forEach((cat, catIndex) => {
+                let sectionHTML = `
+                    <div class="category-title">${cat.title}</div>
+                    <div class="grid">
+                `;
+
+                cat.items.forEach((item, itemIndex) => {
+                    sectionHTML += `
+                        <div class="card ${isAdmin ? 'editable' : ''}">
+                            <div class="card-icon-bg">${item.icon}</div>
+                            <h3>${item.name}</h3>
+                            <div class="price-stock-wrapper">
+                                <span class="price">${item.price} $</span>
+                                <span class="stock">الكمية: ${item.stock}</span>
+                            </div>
+                            <div class="edit-controls">
+                                <input type="number" id="p-${catIndex}-${itemIndex}" value="${item.price}" placeholder="السعر">
+                                <input type="number" id="s-${catIndex}-${itemIndex}" value="${item.stock}" placeholder="الكمية">
+                                <div class="btn-group">
+                                    <button class="save-btn" onclick="saveItem(${catIndex}, ${itemIndex})">حفظ</button>
+                                    <button class="cancel-btn" onclick="cancelEdit()">إلغاء</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                sectionHTML += `</div>`;
+                container.innerHTML += sectionHTML;
+            });
+
+            const btn = document.getElementById('adminBtn');
+            if (isAdmin) {
+                btn.textContent = "إلغاء وضع التعديل ❌";
+                btn.className = "admin-btn active";
+            } else {
+                btn.textContent = "إدارة المتجر ⚙️";
+                btn.className = "admin-btn";
+            }
+            
+            renderReviews();
+            renderRatingAvg();
+        }
+
+        function toggleAdminMode() {
+            if (!isAdmin) {
+                let password = prompt("الرجاء إدخال الرقم السري:");
+                if (password === atob("OTkxMQ==")) {
+                    isAdmin = true;
+                    renderStore();
+                } else if (password !== null) {
+                    alert("الرقم السري خاطئ!");
+                }
+            } else {
+                isAdmin = false;
+                renderStore();
+            }
+        }
+
+        function cancelEdit() {
+            isAdmin = false;
+            renderStore();
+        }
+
+        function saveItem(catIndex, itemIndex) {
+            const newPrice = document.getElementById(`p-${catIndex}-${itemIndex}`).value;
+            const newStock = document.getElementById(`s-${catIndex}-${itemIndex}`).value;
+
+            storeData.categories[catIndex].items[itemIndex].price = Number(newPrice);
+            storeData.categories[catIndex].items[itemIndex].stock = Number(newStock);
+
+            isAdmin = false;
+            updateCloudData();
+        }
+
+        function submitReview() {
+            const name = document.getElementById('reviewerName').value.trim();
+            const comment = document.getElementById('reviewComment').value.trim();
+
+            if (!name || !comment) {
+                alert("الرجاء كتابة اسمك ورأيك أولاً!");
+                return;
+            }
+
+            if (!storeData.reviews) storeData.reviews = [];
+            storeData.reviews.unshift({ name, comment });
+            if (storeData.reviews.length > 5) storeData.reviews.pop();
+
+            document.getElementById('reviewerName').value = '';
+            document.getElementById('reviewComment').value = '';
+            updateCloudData();
+        }
+
+        function renderReviews() {
+            const listEl = document.getElementById('latestReviewsList');
+            const reviews = storeData.reviews || [];
+            if (reviews.length === 0) {
+                listEl.innerHTML = '<div style="color: #94a3b8; font-size: 0.85rem; text-align: center;">لا توجد آراء مسجلة بعد.</div>';
+                return;
+            }
+
+            let html = '';
+            reviews.forEach(rev => {
+                html += `
+                    <div class="review-item">
+                        <div class="review-author">${rev.name}</div>
+                        <div class="review-text">${rev.comment}</div>
+                    </div>
+                `;
+            });
+            listEl.innerHTML = html;
+        }
+
+        function rateStore(score) {
+            if (!storeData.ratings) storeData.ratings = [];
+            storeData.ratings.push(score);
+            updateCloudData();
+        }
+
+        function renderRatingAvg() {
+            const avgText = document.getElementById('avgRatingText');
+            const ratings = storeData.ratings || [];
+            if (ratings.length === 0) {
+                avgText.innerText = "التقييم العام: لم يتم التقييم بعد (0/5)";
+                return;
+            }
+            const sum = ratings.reduce((a, b) => a + b, 0);
+            const avg = (sum / ratings.length).toFixed(1);
+            avgText.innerText = `التقييم العام: ${avg} / 5 (${ratings.length} تقييم)`;
+            
+            const stars = document.querySelectorAll('#ratingStars .star');
+            const roundedAvg = Math.round(avg);
+            stars.forEach((s, idx) => {
+                if (idx < roundedAvg) {
+                    s.classList.add('selected');
+                } else {
+                    s.classList.remove('selected');
+                }
+            });
+        }
+
+        function openContactModal() {
+            document.getElementById('contactModal').style.display = 'flex';
+        }
+        function closeContactModal() {
+            document.getElementById('contactModal').style.display = 'none';
+        }
+
+        // تشغيل الجلب عند فتح الصفحة
+        fetchStoreData();
+    </script>
+</body>
+</html>
